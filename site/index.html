@@ -220,7 +220,42 @@
       object-fit: cover;
     }
 
-    .preview.marketplace img { object-position: center 28%; }
+    .preview.upcoming {
+      display: grid;
+      place-items: center;
+      border-color: #dce5f4;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(31, 111, 235, .12), transparent 55%),
+        linear-gradient(145deg, #f8faff, #edf3fb);
+      text-align: center;
+    }
+
+    .upcoming-content { padding: 24px; }
+
+    .upcoming-mark {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin: 0 auto 12px;
+      border: 1px solid #dce5f4;
+      border-radius: 18px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 1.4rem;
+      font-weight: 750;
+      box-shadow: 0 8px 22px rgba(31, 111, 235, .1);
+    }
+
+    .upcoming-content strong {
+      display: block;
+      font-size: 1.02rem;
+    }
+
+    .upcoming-content span {
+      color: var(--muted);
+      font-size: .86rem;
+    }
 
     .screen-label {
       position: absolute;
@@ -363,7 +398,7 @@
   <main>
     <section class="hero wrap" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">Independent apps · Mac and Chrome</p>
+        <p class="eyebrow">Independent apps · Mac and beyond</p>
         <h1 id="page-title">Useful tools for everyday life.</h1>
         <p class="lede">A home for my desktop apps and browser tools. Take a look, see them in action, and download or install the one you need.</p>
         <a class="button" href="#apps">Browse the apps</a>
@@ -411,25 +446,27 @@
           </div>
         </article>
 
-        <article class="app-card marketplace">
-          <figure class="preview marketplace">
-            <img src="images/marketplace-helper.png" alt="MarketplaceHelper extension showing AI match results for sample listings" loading="lazy">
-            <figcaption class="screen-label">Sample match results</figcaption>
-          </figure>
+        <article class="app-card maplenest">
+          <div class="preview upcoming" aria-label="MapleNest preview coming soon">
+            <div class="upcoming-content">
+              <span class="upcoming-mark" aria-hidden="true">M</span>
+              <strong>MapleNest</strong>
+              <span>Preview coming soon</span>
+            </div>
+          </div>
           <div class="card-body">
-            <p class="platform">Chrome extension · Chrome 116+</p>
-            <h3>MarketplaceHelper</h3>
-            <p class="description">Scan Facebook Marketplace listings with Gemini or Claude, and keep a shortlist for each search profile.</p>
-            <p class="requirements">Build locally, then load the extension in Chrome</p>
+            <p class="platform">Coming soon</p>
+            <h3>MapleNest</h3>
+            <p class="description">More details and a download will be available here soon.</p>
+            <p class="requirements">In development</p>
             <div class="actions">
-              <a class="button" href="https://github.com/ronbuchanan77/MarketplaceHelper#install">Install instructions</a>
-              <a class="secondary" href="https://github.com/ronbuchanan77/MarketplaceHelper">View source</a>
+              <span class="button" aria-disabled="true">Coming soon</span>
             </div>
           </div>
         </article>
       </div>
 
-      <p class="screenshot-note">Screenshots use made-up demo data. MarketplaceHelper's sample listings are fictional.</p>
+      <p class="screenshot-note">Screenshots use made-up demo data.</p>
     </section>
   </main>
 
