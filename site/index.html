@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Downloads and install guides for apps by Ron Buchanan.">
+  <title>Apps by Ron Buchanan</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101820;
+      color: #f3f5f7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 50% -15%, #244052 0, transparent 55%),
+        #101820;
+    }
+
+    main {
+      width: min(100% - 40px, 980px);
+      margin: 0 auto;
+      padding: 76px 0 64px;
+    }
+
+    header { margin-bottom: 36px; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #9cc8d8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      letter-spacing: -0.055em;
+      line-height: 1;
+    }
+
+    header p:last-child {
+      max-width: 580px;
+      margin: 18px 0 0;
+      color: #b7c2ca;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+      gap: 18px;
+    }
+
+    article {
+      display: flex;
+      min-height: 270px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 25px;
+      border: 1px solid #34434e;
+      border-radius: 16px;
+      background: #192630;
+    }
+
+    .platform {
+      margin: 0 0 18px;
+      color: #9cc8d8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+      letter-spacing: -0.025em;
+    }
+
+    article > p:not(.platform) {
+      margin: 0 0 20px;
+      color: #b7c2ca;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    a {
+      color: #a9d8e8;
+      font-weight: 650;
+      text-underline-offset: 3px;
+    }
+
+    a:hover { color: #d7f0f8; }
+
+    a:focus-visible {
+      outline: 3px solid #9cc8d8;
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .primary {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      padding: 0 15px;
+      border-radius: 8px;
+      background: #b9e2ef;
+      color: #101820;
+      text-decoration: none;
+    }
+
+    .primary:hover {
+      background: #d7f0f8;
+      color: #101820;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #91a0aa;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      main { padding-top: 52px; }
+      article { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Ron Buchanan · Apps</p>
+      <h1>Apps, all in one place.</h1>
+      <p>Downloads and install instructions for my desktop apps and browser tools.</p>
+    </header>
+
+    <section class="apps" aria-label="Available apps">
+      <article>
+        <p class="platform">macOS · 26 or later</p>
+        <h2>Investment Tracker</h2>
+        <p>Track household net worth, monthly balances, goals, and projections. Your data stays on your Mac.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/ronbuchanan77/InvestmentTracker/releases/latest">Download</a>
+          <a href="https://ronbuchanan77.github.io/InvestmentTracker/">Website</a>
+        </div>
+      </article>
+
+      <article>
+        <p class="platform">macOS · 14 or later</p>
+        <h2>LoonieTracker</h2>
+        <p>Read Scotiabank PDF statements and see where your money goes, entirely offline.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/ronbuchanan77/LoonieTracker/releases/latest/download/LoonieTracker.dmg">Download for Mac</a>
+          <a href="https://ronbuchanan77.github.io/LoonieTracker/">Website</a>
+        </div>
+      </article>
+
+      <article>
+        <p class="platform">Chrome · 116 or later</p>
+        <h2>MarketplaceHelper</h2>
+        <p>Use Gemini or Claude to scan Facebook Marketplace listings. Build the extension locally, then load it in Chrome.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/ronbuchanan77/MarketplaceHelper#install">Install instructions</a>
+          <a href="https://github.com/ronbuchanan77/MarketplaceHelper">Source</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>Downloads are hosted by GitHub Releases. Each app links to its project for details and support.</footer>
+  </main>
+</body>
+</html>
