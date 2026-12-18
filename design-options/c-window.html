@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Option C: Install window — Apps by Ron Buchanan</title>
+  <link rel="icon" type="image/svg+xml" href="../site/images/favicon.svg?v=2">
+  <style>
+    /* Option C — Install window
+       Native to the Mac. The hero is the install step itself: an app sliding onto
+       Applications in a disk-image window. Below, the apps sit in one window with a
+       sidebar, like a Mac app's own layout. San Francisco on purpose. */
+    :root {
+      --ink: #1c1c1e;
+      --grey: #6e6e73;
+      --desk: #dfe4ea;
+      --window: #fbfbfd;
+      --chrome: #eceef1;
+      --line: #d5d8dd;
+      --maple: #c8102e;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--desk);
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; font-size: 16px; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid rgba(200,16,46,.45); outline-offset: 2px; }
+    .wrap { width: min(100% - 40px, 1080px); margin: 0 auto; }
+
+    header .wrap { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; text-decoration: none; }
+    .brand img { width: 26px; height: 26px; border-radius: 6px; }
+    header nav a { color: var(--grey); text-decoration: none; font-size: .92rem; }
+
+    .hero { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 48px; padding: 48px 0 80px; }
+    h1 { margin: 0 0 16px; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; font-size: clamp(2.3rem, 4.8vw, 3.6rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
+    .hero p { margin: 0; max-width: 40ch; color: var(--grey); font-size: 1.12rem; }
+
+    .win { background: var(--window); border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 24px 60px -20px rgba(30,40,60,.35); overflow: hidden; }
+    .titlebar { position: relative; display: flex; align-items: center; height: 38px; padding: 0 14px; background: var(--chrome); border-bottom: 1px solid var(--line); font-size: .82rem; font-weight: 600; color: #4a4a4f; }
+    .lights { display: flex; gap: 8px; }
+    .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+    .lights i:nth-child(2) { background: #febc2e; }
+    .lights i:nth-child(3) { background: #28c840; }
+    .titlebar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+
+    /* Disk-image demo */
+    .dmg { position: relative; height: 260px; display: flex; align-items: center; justify-content: space-around; padding: 0 30px; }
+    .icon { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; font-size: .85rem; }
+    .icon .tile { width: 96px; height: 96px; border-radius: 22px; display: grid; place-items: center; }
+    .app-icon .tile { background: var(--maple); box-shadow: 0 8px 18px rgba(200,16,46,.3); }
+    .app-icon .tile img { width: 100%; height: 100%; border-radius: 22px; }
+    .apps-folder .tile { background: linear-gradient(#7cc0f5, #3d97e8); border-radius: 14px; width: 104px; height: 84px; }
+    .apps-folder .tile svg { width: 40px; height: 40px; }
+    .arrow { width: 120px; height: 20px; color: #a9afb8; }
+    .ghost { position: absolute; left: calc(50% - 186px); top: 58px; width: 96px; height: 96px; border-radius: 22px; overflow: hidden; opacity: 0; animation: drag 4.2s 1s ease-in-out infinite; }
+    .ghost img { width: 100%; height: 100%; }
+    @keyframes drag {
+      0%   { opacity: 0; transform: translate(0,0) scale(1); }
+      12%  { opacity: .85; transform: translate(0,-4px) scale(1.04); }
+      55%  { opacity: .85; transform: translate(276px,-4px) scale(1.04); }
+      68%  { opacity: 0; transform: translate(276px,0) scale(.6); }
+      100% { opacity: 0; transform: translate(276px,0) scale(.6); }
+    }
+
+    /* App browser */
+    h2 { margin: 0 0 18px; font-size: 1.5rem; letter-spacing: -.02em; }
+    .browser { display: grid; grid-template-columns: 220px 1fr; min-height: 520px; }
+    .sidebar { padding: 14px 10px; background: #f2f3f6; border-right: 1px solid var(--line); }
+    .sidebar button {
+      display: flex; width: 100%; align-items: center; gap: 10px;
+      padding: 8px 10px; margin-bottom: 2px; border: 0; border-radius: 7px;
+      background: none; font: inherit; font-size: .93rem; color: var(--ink); text-align: left; cursor: pointer;
+    }
+    .sidebar button .dot { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+    .sidebar button[aria-selected="true"] { background: #dcdfe5; font-weight: 600; }
+    .sidebar button:hover:not([aria-selected="true"]) { background: #e8eaee; }
+    .panel { padding: 28px 32px 32px; }
+    .panel[hidden] { display: none; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .panel h3 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; }
+    .panel-head p { margin: 4px 0 0; color: var(--grey); }
+    .download { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 8px; background: var(--maple); color: #fff; font-weight: 600; font-size: .95rem; text-decoration: none; }
+    .download:hover { background: #ad0e28; }
+    .panel figure { margin: 0 0 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+    .panel figure img { display: block; width: 100%; height: auto; }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: var(--grey); font-size: .9rem; }
+    .meta a { color: var(--ink); text-underline-offset: 3px; }
+
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 32px 0 48px; color: var(--grey); font-size: .88rem; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 16px; }
+      .browser { grid-template-columns: 1fr; }
+      .sidebar { display: flex; gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .sidebar button { width: auto; white-space: nowrap; }
+      .panel { padding: 22px 20px; }
+      .dmg { height: 210px; }
+      .ghost { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#"><img src="../site/images/favicon.svg?v=2" alt="">Ron Buchanan</a>
+      <nav><a href="https://github.com/ronbuchanan77">GitHub</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Mac apps for your money, installed in one drag.</h1>
+        <p>Free apps for net worth, spending and retirement. Download one, open it, and drag the app onto Applications. Your data stays on your Mac.</p>
+      </div>
+      <div class="win" aria-hidden="true">
+        <div class="titlebar"><div class="lights"><i></i><i></i><i></i></div><span>LoonieTracker</span></div>
+        <div class="dmg">
+          <div class="icon app-icon"><div class="tile"><img src="../site/images/favicon.svg?v=2" alt=""></div>LoonieTracker</div>
+          <svg class="arrow" viewBox="0 0 120 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h108M102 3l10 7-10 7"/></svg>
+          <div class="icon apps-folder"><div class="tile"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 4 20h3.2l1.6-3.6h6.4l1.6 3.6H20L12 3Zm-2 10.6L12 9l2 4.6h-4Z"/></svg></div>Applications</div>
+          <div class="ghost"><img src="../site/images/favicon.svg?v=2" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="apps-title">
+      <h2 id="apps-title">The apps</h2>
+      <div class="win">
+        <div class="titlebar"><div class="lights"><i></i><i></i><i></i></div><span>Apps</span></div>
+        <div class="browser">
+          <div class="sidebar" role="tablist" aria-label="Apps">
+            <button role="tab" aria-selected="true" aria-controls="p-it" id="t-it"><span class="dot" style="background:#2f6b4f"></span>Investment Tracker</button>
+            <button role="tab" aria-selected="false" aria-controls="p-lt" id="t-lt" tabindex="-1"><span class="dot" style="background:#b07a1c"></span>LoonieTracker</button>
+            <button role="tab" aria-selected="false" aria-controls="p-mn" id="t-mn" tabindex="-1"><span class="dot" style="background:#c8102e"></span>MapleNest</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-it" aria-labelledby="t-it">
+            <div class="panel-head">
+              <div><h3>Investment Tracker</h3><p>Net worth, monthly balances, goals and projections.</p></div>
+              <a class="download" href="https://github.com/ronbuchanan77/InvestmentTracker/releases/latest/download/InvestmentTracker.dmg">Download for Mac</a>
+            </div>
+            <figure><img src="../site/images/investment-tracker-dashboard.png" alt="Investment Tracker dashboard with net worth over time"></figure>
+            <div class="meta"><span>macOS 26 or later, Apple silicon and Intel. Free and open source.</span><a href="https://ronbuchanan77.github.io/InvestmentTracker/">More about Investment Tracker</a></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-lt" aria-labelledby="t-lt" hidden>
+            <div class="panel-head">
+              <div><h3>LoonieTracker</h3><p>See where your money goes, from your PDF statements, offline.</p></div>
+              <a class="download" href="https://github.com/ronbuchanan77/LoonieTracker/releases/latest/download/LoonieTracker.dmg">Download for Mac</a>
+            </div>
+            <figure><img src="../site/images/loonie-tracker-spend.png" alt="LoonieTracker spending dashboard organized by category"></figure>
+            <div class="meta"><span>macOS 26 or later, Apple silicon and Intel. Free and open source.</span><a href="https://ronbuchanan77.github.io/LoonieTracker/">More about LoonieTracker</a></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-mn" aria-labelledby="t-mn" hidden>
+            <div class="panel-head">
+              <div><h3>MapleNest</h3><p>Retirement planning for Ontario couples. Will your money last?</p></div>
+              <a class="download" href="https://github.com/ronbuchanan77/MapleNest/releases/latest/download/MapleNest.dmg">Download for Mac</a>
+            </div>
+            <figure><img src="../site/images/maplenest-overview.jpg" alt="MapleNest overview with net worth by year for a made-up couple"></figure>
+            <div class="meta"><span>macOS 26 or later, Apple silicon. Free.</span><a href="https://ronbuchanan77.github.io/MapleNest/">More about MapleNest</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Screenshots use made-up demo data.</span>
+      <span>Downloads come from GitHub Releases.</span>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    function select(tab) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      tab.focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", e => {
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length]); }
+      });
+    });
+  </script>
+</body>
+</html>

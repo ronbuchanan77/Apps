@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Option B: Polymer — Apps by Ron Buchanan</title>
+  <link rel="icon" type="image/svg+xml" href="../site/images/favicon.svg?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Option B — Polymer
+       Borrowed from Canadian banknotes: fine engraved line-work (guilloché) and one
+       denomination colour per app. The rosette in the hero is the memorable thing. */
+    :root {
+      --ink: #1d2a33;
+      --grey: #5b6870;
+      --paper: #eef2f0;
+      --maple: #c8102e;
+      --twenty: #2f6b4f;   /* Investment Tracker */
+      --loonie: #8a6420;   /* LoonieTracker */
+      --ten: #5b4a8b;      /* MapleNest */
+      font-family: "Public Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; font-size: 16.5px; }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .wrap { width: min(100% - 48px, 1140px); margin: 0 auto; }
+
+    header .wrap { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: Spectral, serif; font-weight: 600; font-size: 1.15rem; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    header nav a { color: var(--grey); text-decoration: none; font-size: .95rem; }
+
+    .hero { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px; padding: 40px 0 72px; }
+    h1 {
+      margin: 0 0 22px;
+      font-family: Spectral, serif;
+      font-weight: 500;
+      font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+      line-height: 1.04;
+      letter-spacing: -.02em;
+      max-width: 13ch;
+    }
+    .hero p { margin: 0; max-width: 44ch; color: var(--grey); font-size: 1.1rem; }
+    .rosette { width: 100%; max-width: 480px; justify-self: end; aspect-ratio: 1; }
+    .rosette svg { width: 100%; height: 100%; display: block; }
+    .rosette path { animation: draw 2.4s cubic-bezier(.3,.6,.2,1) both; }
+    @keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+
+    .notes { display: grid; gap: 28px; padding-bottom: 80px; }
+    .note {
+      --c: var(--twenty);
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--c);
+      color: #fff;
+    }
+    .note.loonie { --c: var(--loonie); }
+    .note.maple { --c: var(--ten); }
+    .note-text { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 40px 40px 36px; }
+    .note-text .value {
+      align-self: flex-start;
+      margin: 0 0 18px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,.45);
+      font-size: .9rem;
+      color: rgba(255,255,255,.85);
+    }
+    .note h2 { margin: 0 0 12px; font-family: Spectral, serif; font-weight: 600; font-size: clamp(2rem, 3.4vw, 2.7rem); line-height: 1.05; letter-spacing: -.01em; }
+    .note-text > p { margin: 0 0 28px; max-width: 34ch; color: rgba(255,255,255,.9); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: auto; }
+    .download {
+      display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px;
+      background: #fff; color: var(--c); border-radius: 4px;
+      font-weight: 600; text-decoration: none;
+    }
+    .download:hover { background: var(--paper); }
+    .more { color: rgba(255,255,255,.9); font-size: .95rem; text-underline-offset: 4px; }
+    .watermark { position: absolute; left: -90px; bottom: -120px; width: 380px; opacity: .22; pointer-events: none; }
+    .shot { margin: 0; padding: 32px 0 0 0; align-self: end; }
+    .shot img { display: block; width: 112%; max-width: none; border-radius: 6px 0 0 0; box-shadow: -10px -10px 40px rgba(0,0,0,.18); }
+
+    footer { border-top: 1px solid #cfd8d4; color: var(--grey); font-size: .9rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 28px 0 44px; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 16px; }
+      .rosette { justify-self: start; max-width: 300px; order: -1; }
+      .note { grid-template-columns: 1fr; }
+      .shot { padding: 0 0 0 28px; }
+      .note-text { padding: 32px 28px 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .rosette path { animation: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#"><img src="../site/images/favicon.svg?v=2" alt="">Ron Buchanan</a>
+      <nav><a href="https://github.com/ronbuchanan77">GitHub</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Money apps for Canadian households.</h1>
+        <p>Three free Mac apps for net worth, spending and retirement. They work offline and keep your numbers on your Mac.</p>
+      </div>
+      <div class="rosette" aria-hidden="true"><svg id="rosette" viewBox="-200 -200 400 400"></svg></div>
+    </section>
+
+    <section class="notes" aria-label="Apps">
+      <article class="note">
+        <svg class="watermark" viewBox="-200 -200 400 400" data-rosette="light"></svg>
+        <div class="note-text">
+          <p class="value">Net worth</p>
+          <h2>Investment Tracker</h2>
+          <p>Monthly balances, goals and projections for the whole household.</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/ronbuchanan77/InvestmentTracker/releases/latest/download/InvestmentTracker.dmg">Download for Mac</a>
+            <a class="more" href="https://ronbuchanan77.github.io/InvestmentTracker/">More about it</a>
+          </div>
+        </div>
+        <figure class="shot"><img src="../site/images/investment-tracker-dashboard.png" alt="Investment Tracker dashboard with net worth over time"></figure>
+      </article>
+
+      <article class="note loonie">
+        <svg class="watermark" viewBox="-200 -200 400 400" data-rosette="light"></svg>
+        <div class="note-text">
+          <p class="value">Spending</p>
+          <h2>LoonieTracker</h2>
+          <p>Reads your PDF bank statements and shows where the money goes.</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/ronbuchanan77/LoonieTracker/releases/latest/download/LoonieTracker.dmg">Download for Mac</a>
+            <a class="more" href="https://ronbuchanan77.github.io/LoonieTracker/">More about it</a>
+          </div>
+        </div>
+        <figure class="shot"><img src="../site/images/loonie-tracker-spend.png" alt="LoonieTracker spending dashboard organized by category"></figure>
+      </article>
+
+      <article class="note maple">
+        <svg class="watermark" viewBox="-200 -200 400 400" data-rosette="light"></svg>
+        <div class="note-text">
+          <p class="value">Retirement</p>
+          <h2>MapleNest</h2>
+          <p>A retirement planner for Ontario couples. Will your money last?</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/ronbuchanan77/MapleNest/releases/latest/download/MapleNest.dmg">Download for Mac</a>
+            <a class="more" href="https://ronbuchanan77.github.io/MapleNest/">More about it</a>
+          </div>
+        </div>
+        <figure class="shot"><img src="../site/images/maplenest-overview.jpg" alt="MapleNest overview with net worth by year for a made-up couple"></figure>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Requires macOS 26. MapleNest runs on Apple silicon only.</span>
+      <span>Screenshots use made-up demo data.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Engraved rosette: a few hypotrochoid rings, drawn as thin strokes.
+    function ring(R, r, d, scale, steps) {
+      let s = "";
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2 * r / gcd(R, r);
+        const x = ((R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t)) * scale;
+        const y = ((R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t)) * scale;
+        s += (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2);
+      }
+      return s;
+    }
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+    const rings = [
+      [96, 40, 46, 1.55, "#c8102e", .7],
+      [96, 36, 30, 1.2,  "#2f6b4f", .6],
+      [90, 25, 20, 1.0,  "#5b4a8b", .6],
+      [72, 18, 16, .9,   "#8a6420", .6],
+    ];
+    function fill(svg, colourOverride) {
+      rings.forEach(([R, r, d, sc, col, w], i) => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", ring(R, r, d, sc, 2400));
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", colourOverride || col);
+        p.setAttribute("stroke-width", w);
+        svg.appendChild(p);
+        if (!colourOverride) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len;
+          p.style.setProperty("--len", len);
+          p.style.animationDelay = (i * .25) + "s";
+        }
+      });
+    }
+    fill(document.getElementById("rosette"));
+    document.querySelectorAll("[data-rosette]").forEach(s => fill(s, "#fff"));
+  </script>
+</body>
+</html>
