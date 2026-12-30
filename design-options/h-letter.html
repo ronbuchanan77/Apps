@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option H: Letter. Apps by Ron Buchanan</title>
+<link rel="icon" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap" rel="stylesheet">
+<style>
+/* A note from the person who makes the apps. The sentences are the navigation. */
+:root { color-scheme: light; --ink: #1c2b4b; --soft: #56617a; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.55 Literata, Georgia, serif; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); min-height: 100dvh; }
+.note { padding: clamp(28px, 5vw, 72px) clamp(22px, 4.5vw, 72px); font-size: clamp(1.3rem, 1.75vw, 1.6rem); line-height: 1.5; }
+.note > * { max-width: 33em; }
+h1 { margin: 0 0 1.1em; font: inherit; font-weight: 600; }
+.note p { margin: 0 0 1em; text-wrap: pretty; }
+.name { all: unset; cursor: pointer; font-weight: 600; background: linear-gradient(var(--tint), var(--tint)) 0 100% / 100% .42em no-repeat; transition: background-size .25s; }
+.name:hover, .name[aria-expanded=true] { background-size: 100% 100%; }
+.name:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.name .icon { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -.27em; margin-right: .22em; }
+.blank { border-radius: 24%; font-size: .8em; }
+.end { font-size: 1.05rem; color: var(--soft); }
+.side { background: var(--tint, #eee); transition: background-color .35s; }
+.show { position: sticky; top: 0; min-height: 100dvh; padding: clamp(24px, 4vw, 60px); display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.show h2 { margin: 0; font-size: 2.1rem; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; }
+.show p { margin: 6px 0 0; max-width: 56ch; }
+.show img { display: block; width: 100%; height: auto; border-radius: 9px; box-shadow: 0 0 0 1px rgb(28 43 75 / .16); }
+.show figure { margin: 0; } figcaption { font-size: .9rem; margin-top: 8px; }
+.empty { aspect-ratio: 1.68; border: 2px dashed rgb(28 43 75 / .4); border-radius: 9px; display: grid; place-items: center; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.get { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font: 600 1.05rem/1 Literata, serif; text-decoration: none; cursor: pointer; }
+.get:hover { background: #0e1a33; }
+@media (max-width: 900px) {
+  main { display: block; } .side { margin: 0 -22px 1.2em; font-size: 17px; line-height: 1.5; max-width: none; } .show { position: static; min-height: 0; padding: 24px 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="note" id="note"></div>
+  <section class="side" id="side" aria-live="polite"><div class="show" id="show"></div></section>
+</main>
+<script src="apps.js"></script>
+<script>
+const note = document.getElementById("note"), side = document.getElementById("side"), show = document.getElementById("show"), narrow = matchMedia("(max-width: 900px)");
+note.innerHTML = `<h1>I'm Ron Buchanan, and I make small, free apps for the Mac.</h1>` + APPS.map(a =>
+  `<p>${a.before} <button class="name" type="button" data-id="${a.id}" aria-expanded="false" style="--tint:${a.tint}">${ICON(a)}${a.name}</button>${a.after === "." ? "" : " "}${a.after}</p>`).join("") +
+  `<p>What you enter stays on your Mac, and there's no account to set up. Open the download, drag the app onto Applications, and it's yours.</p>
+   <p class="end">You can also find me on <a href="https://github.com/ronbuchanan77" target="_blank" rel="noopener">GitHub</a>.</p>`;
+let now;
+const place = () => { // beside the note on a wide screen, under the sentence on a narrow one
+  if (narrow.matches) note.querySelector(`[data-id="${now.id}"]`).closest("p").after(side); else document.getElementById("main").append(side);
+};
+function pick(a) {
+  now = a; side.style.setProperty("--tint", a.tint);
+  note.querySelectorAll(".name").forEach(b => b.setAttribute("aria-expanded", b.dataset.id === a.id));
+  show.innerHTML = `<div><h2>${a.name}</h2><p>${a.line}</p></div>${a.shot ? `<figure><img src="${a.shot}" alt="${a.alt}"><figcaption>Shown with made-up data.</figcaption></figure>` : `<div class="empty">Screenshot goes here</div>`}
+    ${a.placeholder ? "" : `<div class="acts">${getButton(a)}${moreLink(a)}</div><div><p>${facts(a)}</p>${a.note ? `<p>${a.note}</p>` : ""}</div>`}`;
+  place();
+}
+note.addEventListener("click", e => { const b = e.target.closest(".name"); if (b) pick(APPS.find(a => a.id === b.dataset.id)); });
+narrow.addEventListener("change", place);
+pick(APPS.find(a => a.id === location.hash.slice(1)) || APPS[0]);
+</script>
+</body>
+</html>

@@ -123,7 +123,7 @@ const DEMOS = {
 };
 const tiles = [
   { id: "who", weight: 3.4, title: "Free Mac apps by Ron Buchanan",
-    html: `<div class="base"><p>Your numbers stay on your Mac. No account, no subscription.</p>
+    html: `<div class="base"><p>What you enter stays on your Mac. No account, no subscription.</p>
       <p class="fine">Tile size is download size. The biggest is 5.8 MB.</p>
       <p><a href="https://github.com/ronbuchanan77" target="_blank" rel="noopener">GitHub</a></p></div>` },
   ...APPS.map(a => ({ id: a.id, app: a, weight: a.mb, title: a.question,
@@ -165,9 +165,10 @@ function fit(t, W, H) {
   for (let m = 0; m < 1 << (n - 1); m++) {
     const lines = [words[0]];
     for (let i = 1; i < n; i++) m >> (i - 1) & 1 ? lines.push(words[i]) : lines[lines.length - 1] += " " + words[i];
-    const size = Math.min(H / (lines.length * .92), ...lines.map(l => W / widths(l)[0]), 230);
+    const size = Math.min(H / (lines.length * .92), ...lines.map(l => W / widths(l)[1 - (widths(l)[2] - widths(l)[0] > .01)]), 230);
     const cut = lines.map(l => {
       const [a, b, c] = widths(l), want = W / size;
+      if (c - a < .01) return 100;
       return want <= b ? 50 + 50 * (want - a) / (b - a) : Math.min(150, 100 + 50 * (want - b) / (c - b));
     });
     const ink = lines.reduce((s, l, i) => { const [a, b, c] = widths(l), v = cut[i]; return s + size * size * (v < 100 ? a + (b - a) * (v - 50) / 50 : b + (c - b) * (v - 100) / 50); }, 0);
@@ -286,7 +287,8 @@ const boot = () => {
   layout(); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 };
 Promise.race([document.fonts.load("800 100px Anybody"), new Promise(r => setTimeout(r, 2500))]).then(boot, boot);
-document.fonts.addEventListener("loadingdone", () => { seen.clear(); layout(); });
+const refit = () => { seen.clear(); layout(); }; // a late font changes every measurement
+document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(refit)); document.fonts.ready.then(refit);
 </script>
 </body>
 </html>

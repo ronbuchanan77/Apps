@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option I: Catalogue. Apps by Ron Buchanan</title>
+<link rel="icon" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* A plain catalogue: every app, its download and its requirements in view, with the rest one click away. */
+:root { color-scheme: light; --ink: #14213a; --blue: #1c49c9; interpolate-size: allow-keywords; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.5 "Rethink Sans", system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.wrap { width: min(100% - 40px, 1160px); margin-inline: auto; }
+.top { background: var(--blue); color: #fff; padding: 26px 0 40px; } .top :focus-visible { outline-color: #fff; }
+.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 34px 40px; align-items: start; }
+h1 { margin: 0; font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; font-weight: 700; letter-spacing: -.035em; max-width: 14ch; }
+.top p { margin: 0; max-width: 58ch; font-size: 1.1rem; grid-column: 1 / -1; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 26px; }
+.topics button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; background: none; color: inherit; font: 600 1rem "Rethink Sans", sans-serif; cursor: pointer; }
+.topics [aria-pressed=true] { background: var(--ink); color: #fff; }
+.list { list-style: none; margin: 14px 0 48px; padding: 0; }
+.list > li { border-bottom: 1px solid #c3cad8; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 8px 28px; align-items: center; padding: 20px 0; }
+.open { all: unset; cursor: pointer; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 0 18px; align-items: center; }
+.open:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.open .icon { width: 68px; height: 68px; display: grid; place-items: center; } .blank { border-radius: 24%; font-size: 1.6rem; font-weight: 700; scale: .84; }
+.open b { font-size: 1.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.open:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.open b svg { width: .6em; height: .6em; margin-left: .4em; transition: rotate .25s; } [aria-expanded=true] b svg { rotate: 180deg; }
+.open span span { display: block; max-width: 52ch; }
+.needs { font-size: .95rem; line-height: 1.4; }
+.get { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font: 650 1rem/1 "Rethink Sans", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.get:hover { background: #13359a; }
+.more-body { height: 0; overflow: clip; visibility: hidden; transition: height .35s cubic-bezier(.3, .8, .2, 1), visibility .35s; }
+.on .more-body { height: auto; visibility: visible; }
+.inner { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px 36px; margin-bottom: 26px; padding: 26px; background: var(--tint); border-radius: 12px; align-items: start; }
+.inner p { margin: 0 0 12px; } .inner .q { font-size: 1.45rem; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; }
+.inner figure { margin: 0; } .inner img { display: block; width: 100%; height: auto; border-radius: 8px; } figcaption { margin-top: 8px; font-size: .9rem; }
+.empty { aspect-ratio: 1.68; border: 2px dashed rgb(20 33 58 / .4); border-radius: 8px; display: grid; place-items: center; }
+footer { padding-bottom: 40px; }
+@media (max-width: 780px) { .row { grid-template-columns: minmax(0, 1fr); } .needs { padding-left: 86px; } .row .get { justify-self: start; margin: 6px 0 0 86px; } .inner { grid-template-columns: minmax(0, 1fr); padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><h1>Free Mac apps by Ron Buchanan</h1><a href="https://github.com/ronbuchanan77" target="_blank" rel="noopener">GitHub</a>
+  <p>What you enter stays on your Mac, with no account and no subscription.</p></div></div>
+<main class="wrap"><div class="topics" id="topics" role="group" aria-label="Topic" hidden></div><ul class="list" id="list"></ul></main>
+<footer class="wrap">To install, open the download and drag the app onto Applications.</footer>
+<script src="apps.js"></script>
+<script>
+const list = document.getElementById("list"), topics = document.getElementById("topics");
+list.innerHTML = APPS.map(a => `<li data-topic="${a.topic}" id="${a.id}"><div class="row">
+  <button class="open" type="button" aria-expanded="false" aria-controls="b-${a.id}">${ICON(a)}<span><b>${a.name}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M1 3.5 6 9l5-5.5"/></svg></b><span>${a.line}</span></span></button>
+  <div class="needs">${a.placeholder ? "" : `${a.os} or later<br>${a.chip}`}</div>${getButton(a)}</div>
+  <div class="more-body" id="b-${a.id}"><div class="inner" style="--tint:${a.tint}">${a.shot ? `<figure><img src="${a.shot}" alt="${a.alt}"><figcaption>Shown with made-up data.</figcaption></figure>` : `<div class="empty">Screenshot goes here</div>`}
+  <div><p class="q">${a.question}</p>${a.placeholder ? "" : `<p>Version ${a.version}, ${a.mb} MB. Free${a.open ? " and open source" : ""}.</p>`}${a.note ? `<p>${a.note}</p>` : ""}${moreLink(a)}</div></div></div></li>`).join("");
+function toggle(li, on = !li.classList.contains("on")) {
+  [...list.children].forEach(x => { const o = x === li && on; x.classList.toggle("on", o); x.querySelector(".open").setAttribute("aria-expanded", o); });
+}
+list.addEventListener("click", e => { const b = e.target.closest(".open"); if (b) toggle(b.closest("li")); });
+const names = [...new Set(APPS.map(a => a.topic))];
+if (names.length > 1) { // no point filtering a single topic
+  topics.hidden = false; topics.innerHTML = ["All", ...names].map((n, i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join("");
+  topics.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; [...topics.children].forEach(x => x.setAttribute("aria-pressed", x === b)); [...list.children].forEach(li => li.hidden = b.textContent !== "All" && li.dataset.topic !== b.textContent); });
+}
+toggle(document.getElementById(location.hash.slice(1)) || list.firstElementChild, true);
+</script>
+</body>
+</html>

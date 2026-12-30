@@ -2,7 +2,8 @@
 const APPS = [
   {
     id: "investment-tracker", repo: "InvestmentTracker", name: "Investment Tracker",
-    question: "Where do we stand this month?",
+    question: "Where do we stand this month?", topic: "Money", tint: "#c9e3d2",
+    before: "To see what your household is worth each month, there's", after: ".",
     line: "Household net worth across every bank, brokerage and pension, updated once a month.",
     version: "1.2.2", mb: 4.4, os: "macOS 26", chip: "Apple silicon and Intel", open: true,
     note: "The first time you open it, macOS will block it. Go to System Settings, Privacy & Security, and click Open Anyway. You only do this once.",
@@ -10,14 +11,16 @@ const APPS = [
   },
   {
     id: "loonietracker", repo: "LoonieTracker", name: "LoonieTracker",
-    question: "Where did it all go?",
+    question: "Where did it all go?", topic: "Money", tint: "#f5dc94",
+    before: "To find out where the money went,", after: "reads your Scotiabank statements and sorts every purchase.",
     line: "Reads your Scotiabank PDF statements and sorts every purchase. Never goes online.",
     version: "1.0.1", mb: 5.8, os: "macOS 14", chip: "Apple silicon and Intel", open: true,
     alt: "LoonieTracker showing three months of spending by category",
   },
   {
     id: "maplenest", repo: "MapleNest", name: "MapleNest",
-    question: "Will our money last?",
+    question: "Will our money last?", topic: "Money", tint: "#f3c6c0",
+    before: "If you're an Ontario couple wondering whether it will last,", after: "works that out year by year.",
     line: "A retirement plan for an Ontario couple, with CPP, OAS and tax worked out year by year.",
     version: "1.1.1", mb: 2.7, os: "macOS 26", chip: "Apple silicon only",
     alt: "MapleNest showing a made-up couple's net worth to age 97",
@@ -29,13 +32,15 @@ const APPS = [
   shot: `img/${a.repo}.webp`, icon: `img/${a.repo}-icon.png`,
 }));
 
-// Prototype only: "?six" or "#six" adds stand-ins, to see how each page grows.
+// Prototype only: "?six" adds examples, none of them about money, to see how each page grows.
 if (/six/.test(location.search + location.hash)) {
-  for (let n = 4; n <= 6; n++) APPS.push({
-    id: "app-" + n, name: "App " + n, question: "What will you make next?",
-    line: "A stand-in, to show where a future app would go.", mb: [3.6, 4.9, 2.2][n - 4], placeholder: true,
-  });
+  [["Recipe app", "Kitchen", "What's for dinner?", "#f4d3b8", 3.6, "For the kitchen, a", "could go here."],
+   ["Garden app", "Garden", "When did we plant those?", "#d9e6b0", 4.9, "For the garden, a", "could go here."],
+   ["Reading app", "Books", "What was that book called?", "#d5cdec", 2.2, "And for the books you mean to read, a", "could go here."]]
+    .forEach(([name, topic, question, tint, mb, before, after], i) => APPS.push({ id: "app-" + (i + 4), name, topic, question, tint, mb, before, after, placeholder: true,
+      line: "An example, to show how a future app would look here." }));
 }
+const ICON = a => a.icon ? `<img class="icon" src="${a.icon}" alt="">` : `<span class="icon blank" style="background:${a.tint}" aria-hidden="true">${a.name[0]}</span>`;
 
 // A .dmg is no use on a phone, so anywhere but a Mac the button passes the link along.
 const IS_MAC = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;

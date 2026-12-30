@@ -149,7 +149,7 @@ function panel(focus) {
   const a = APPS.find(x => x.id === openId);
   side.innerHTML = a ? `<button class="back" type="button">All apps</button><div class="app"><h1 tabindex="-1">${a.name}</h1><p class="line">${a.line}</p><div class="acts">${getButton(a)}${moreLink(a)}</div>
       ${a.shot ? `<figure><img src="${a.shot}" alt="${a.alt}"><figcaption>Shown with made-up data.</figcaption></figure>` : ""}<p>${facts(a)}</p>${a.note ? `<p>${a.note}</p>` : ""}</div>`
-    : `<header><h1>${count} free Mac apps by Ron Buchanan</h1><p>Pick one and paddle over. Your numbers stay on your Mac, with no account and no subscription.</p></header>
+    : `<header><h1>${count} free Mac apps by Ron Buchanan</h1><p>Pick one and paddle over. What you enter stays on your Mac, with no account and no subscription.</p></header>
       <ul class="list">${APPS.map(x => `<li><button type="button" data-go="${x.id}">${x.icon ? `<img src="${x.icon}" alt="">` : "<i></i>"}<span><b>${x.name}</b><small>${x.question}</small></span></button></li>`).join("")}</ul>
       <div class="foot"><p>To install, open the download and drag the app onto Applications.</p><p><a href="https://github.com/ronbuchanan77" target="_blank" rel="noopener">GitHub</a></p></div>`;
   side.scrollTop = 0; if (focus && a) side.querySelector("h1").focus({ preventScroll: true });
