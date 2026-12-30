@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option F: Tiles. Apps by Ron Buchanan</title>
+<link rel="icon" href="img/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* The page is a treemap, like LoonieTracker's own Spend screen. Tile area is download
+   size. Headlines are set in a variable-width face that stretches to fill its tile. */
+:root { color-scheme: light; --ink: #17130f; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.45 "Instrument Sans", system-ui, sans-serif; overflow: hidden; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+main { position: relative; height: 100dvh; }
+
+.tile { --bg: #fff; --fg: var(--ink); position: absolute; overflow: hidden; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+  background: var(--bg); color: var(--fg); }
+/* data-lv: how much a small tile leaves out. 1 no description, 2 name only, 3 headline only */
+.tile[data-lv="1"] .line, .tile[data-lv="1"] .fine, .tile[data-lv="2"] :is(.line, .fine, .acts), .tile[data-lv="3"] .base { display: none; }
+.ready .tile { transition: left .55s, top .55s, width .55s, height .55s; transition-timing-function: cubic-bezier(.3, .8, .2, 1); }
+.tile[data-app] { cursor: pointer; }
+.tile.on { cursor: auto; overflow-y: auto; scrollbar-width: thin; }
+.who { --bg: #fff; }
+.how { --bg: #bcd9f3; }
+.investment-tracker { --bg: #0d5a45; --fg: #fff; }
+.loonietracker { --bg: #f6bd16; }
+.maplenest { --bg: #c8102e; --fg: #fff; }
+.app-4 { --bg: #f3b6c8; } .app-5 { --bg: #3d3a94; --fg: #fff; } .app-6 { --bg: #ee7434; }
+
+.q { margin: 0; font-family: Anybody, sans-serif; font-weight: 800; flex: none; }
+.q span { display: block; white-space: nowrap; line-height: .92; transform-origin: 0 0; }
+.ready .q span { transition: font-size .55s cubic-bezier(.3, .8, .2, 1), font-variation-settings .55s cubic-bezier(.3, .8, .2, 1); }
+.q button { all: unset; display: block; cursor: inherit; }
+.q button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.base { margin-top: auto; }
+.base h3 { margin: 0; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.base h3 img { width: 30px; height: 30px; }
+.base p { margin: 6px 0 0; max-width: 46ch; text-wrap: pretty; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.get { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; background: var(--fg); color: var(--bg); font: 650 1rem/1 "Instrument Sans", sans-serif; text-decoration: none; cursor: pointer; }
+.get:hover { box-shadow: inset 0 0 0 3px var(--bg), 0 0 0 3px var(--fg); }
+.body { display: none; }
+.tile.on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto auto 1fr; gap: 24px 44px; align-content: start; align-items: start; }
+.on .q { grid-column: 1 / -1; } .on .base { margin: 0; } .on .body { display: contents; }
+.tile:not(.on) .more, .on .try, .tile:not(.on) .facts { display: none; }
+.try { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.on .base .line { font-size: 1.1rem; }
+.facts { font-size: .95rem; }
+.on .shot { grid-column: 1 / -1; margin: 0; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: .875rem; margin-top: 8px; }
+.close { position: absolute; top: 14px; right: 14px; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; background: var(--fg); color: var(--bg); font: 600 .95rem/1 "Instrument Sans", sans-serif; cursor: pointer; display: none; }
+.on .close { display: block; }
+.on .q { padding-right: 110px; }
+.how ol { margin: 0 0 auto; padding-left: 1.2em; } .how li { margin-bottom: 4px; }
+.how h2 { margin: 0; font-size: 1.1rem; }
+
+/* Demos */
+.demo { display: grid; gap: 12px; }
+.demo output { display: block; font: 800 1.9rem/1.05 Anybody, sans-serif; font-variation-settings: "wdth" 88; font-variant-numeric: tabular-nums; }
+.demo small { font-size: .875rem; line-height: 1.4; max-width: 60ch; }
+.chart { position: relative; height: 190px; }
+.chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.chart input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.chart:has(input:focus-visible) { outline: 3px solid currentColor; outline-offset: 4px; }
+.slide { display: grid; grid-template-columns: 1fr auto; font-weight: 600; }
+.slide input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: #fff; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 110px; border-bottom: 2px solid; }
+.bars i { flex: 1; background: currentColor; min-height: 0; transition: height .2s; }
+.ages { display: flex; justify-content: space-between; font-size: .875rem; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 6px 0; border-bottom: 1px solid #17130f55; }
+.rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.rows.sorted li { border: 0; padding: 6px 10px; margin-bottom: 2px; color: #fff; background: var(--k); }
+.demo .do { justify-self: start; }
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+@media (max-width: 760px) {
+  body { overflow: auto; height: auto; } html { height: auto; }
+  main { height: auto; }
+  .tile { position: relative; left: 0 !important; top: 0 !important; width: 100% !important; height: auto !important; padding: 20px 18px; }
+  .tile.on { display: flex; }
+  .on .q { padding-right: 0; }
+  .fine { display: none; }
+  .close { position: static; align-self: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::view-transition-group(*) { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="map"></main>
+<script src="apps.js"></script>
+<script>
+const map = document.getElementById("map");
+const wide = matchMedia("(min-width: 761px)");
+const money = n => "$" + Math.round(n).toLocaleString("en-CA");
+
+/* ---------- content ---------- */
+const DEMOS = {
+  "investment-tracker": `<div class="demo">
+    <output id="it-out"></output>
+    <div class="chart"><svg id="it-svg" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input id="it-in" type="range" min="1" max="239" value="239" aria-label="Month"></div>
+    <small>Drag across the chart to look back twenty years. This is a made-up household.</small></div>`,
+  "loonietracker": `<div class="demo">
+    <ul class="rows" id="lt-rows"></ul>
+    <button class="get do" id="lt-go" type="button">Sort this statement</button>
+    <small>A made-up statement. The app does this to every page of yours, using rules you can change.</small></div>`,
+  "maplenest": `<div class="demo">
+    <output id="mn-out"></output>
+    <div><div class="bars" id="mn-bars" aria-hidden="true"></div><div class="ages"><span id="mn-from"></span><span>100</span></div></div>
+    <label class="slide">Retire at <b id="mn-a"></b><input id="mn-age" type="range" min="50" max="72" value="62"></label>
+    <label class="slide">Saved by then <b id="mn-s"></b><input id="mn-save" type="range" min="100000" max="2500000" step="25000" value="900000"></label>
+    <label class="slide">Spending a year <b id="mn-y"></b><input id="mn-spend" type="range" min="20000" max="150000" step="1000" value="55000"></label>
+    <small>A rough sum: 3% growth after inflation, with no tax, CPP or OAS. MapleNest works those out properly.</small></div>`,
+};
+const tiles = [
+  { id: "who", weight: 3.4, title: "Free Mac apps by Ron Buchanan",
+    html: `<div class="base"><p>Your numbers stay on your Mac. No account, no subscription.</p>
+      <p class="fine">Tile size is download size. The biggest is 5.8 MB.</p>
+      <p><a href="https://github.com/ronbuchanan77" target="_blank" rel="noopener">GitHub</a></p></div>` },
+  ...APPS.map(a => ({ id: a.id, app: a, weight: a.mb, title: a.question,
+    html: `<div class="base"><h3>${a.icon ? `<img src="${a.icon}" alt="">` : ""}${a.name}</h3><p class="line">${a.line}</p>
+      <div class="acts">${getButton(a)}${DEMOS[a.id] ? `<button class="try" type="button">Try it here</button>` : ""}${moreLink(a)}</div>
+      <div class="facts"><p style="margin-top:18px">${facts(a)}</p>${a.note ? `<p>${a.note}</p>` : ""}</div></div>
+      <div class="body">${DEMOS[a.id] || ""}
+      ${a.shot ? `<figure class="shot"><img loading="lazy" src="${a.shot}" alt="${a.alt}"><figcaption>Shown with made-up data.</figcaption></figure>` : ""}</div>` })),
+  { id: "how", weight: 1.7, html: `<h2>To install</h2><ol class="base"><li>Open the download.</li><li>Drag the app onto Applications.</li></ol>` },
+];
+map.innerHTML = tiles.map(t => `<article class="tile ${t.id}" id="t-${t.id}" ${t.app ? `data-app="${t.id}"` : ""}>
+  ${t.app ? `<button class="close" type="button">Show all apps</button>` : ""}
+  ${t.title ? `<${t.app ? "h2" : "h1"} class="q" aria-label="${t.title}">${t.app ? `<button type="button" aria-expanded="false" aria-label="${t.title} ${t.app.name}"></button>` : ""}</${t.app ? "h2" : "h1"}>` : ""}
+  ${t.html}</article>`).join("");
+tiles.forEach(t => { t.el = document.getElementById("t-" + t.id); t.q = t.el.querySelector(".q"); t.host = t.q && (t.q.querySelector("button") || t.q); });
+
+/* ---------- treemap: split the list in two by weight, along the longer side ---------- */
+function split(list, x, y, w, h, out) {
+  if (list.length === 1) { out.set(list[0].id, { x, y, w, h }); return; }
+  const sum = l => l.reduce((s, t) => s + t.now, 0), all = sum(list);
+  let cut = 1, best = Infinity;
+  for (let i = 1; i < list.length; i++) { const d = Math.abs(sum(list.slice(0, i)) / all - .5); if (d < best) { best = d; cut = i; } }
+  const a = list.slice(0, cut), b = list.slice(cut), f = sum(a) / all;
+  if (w > h * 1.15) { split(a, x, y, w * f, h, out); split(b, x + w * f, y, w * (1 - f), h, out); }
+  else { split(a, x, y, w, h * f, out); split(b, x, y + h * f, w, h * (1 - f), out); }
+}
+
+/* ---------- fit a headline: pick line breaks and a width axis value per line ---------- */
+const probe = document.createElement("span");
+probe.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;white-space:nowrap;font:800 100px Anybody";
+document.body.append(probe);
+const seen = new Map();
+function widths(s) {
+  if (!seen.has(s)) seen.set(s, [50, 100, 150].map(v => { probe.style.fontVariationSettings = `"wdth" ${v}`; probe.textContent = s; return probe.getBoundingClientRect().width / 100; }));
+  return seen.get(s);
+}
+function fit(t, W, H) {
+  const words = t.title.split(" "), n = words.length; let best = null;
+  for (let m = 0; m < 1 << (n - 1); m++) {
+    const lines = [words[0]];
+    for (let i = 1; i < n; i++) m >> (i - 1) & 1 ? lines.push(words[i]) : lines[lines.length - 1] += " " + words[i];
+    const size = Math.min(H / (lines.length * .92), ...lines.map(l => W / widths(l)[0]), 230);
+    const cut = lines.map(l => {
+      const [a, b, c] = widths(l), want = W / size;
+      return want <= b ? 50 + 50 * (want - a) / (b - a) : Math.min(150, 100 + 50 * (want - b) / (c - b));
+    });
+    const ink = lines.reduce((s, l, i) => { const [a, b, c] = widths(l), v = cut[i]; return s + size * size * (v < 100 ? a + (b - a) * (v - 50) / 50 : b + (c - b) * (v - 100) / 50); }, 0);
+    if (!best || ink > best.ink) best = { ink, lines, size, cut };
+  }
+  if (t.host.children.length !== best.lines.length || [...t.host.children].some((c, i) => c.textContent !== best.lines[i]))
+    t.host.innerHTML = best.lines.map(l => `<span aria-hidden="true">${l}</span>`).join("");
+  [...t.host.children].forEach((c, i) => { c.style.fontSize = best.size + "px"; c.style.fontVariationSettings = `"wdth" ${best.cut[i].toFixed(1)}`; });
+}
+
+const ruler = document.createElement("div"); ruler.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none"; document.body.append(ruler);
+function baseHeight(t, w, lv) {
+  if (lv === 3) return 0;
+  ruler.style.width = w + "px"; ruler.innerHTML = `<div class="tile" data-lv="${lv}" style="position:static;padding:0;display:block"></div>`;
+  ruler.firstChild.append(t.el.querySelector(".base").cloneNode(true)); const h = ruler.firstChild.offsetHeight; ruler.innerHTML = ""; return h;
+}
+
+let open = null;
+function layout() {
+  const W = map.clientWidth, H = innerHeight, box = new Map();
+  const total = tiles.reduce((s, t) => s + t.weight, 0);
+  tiles.forEach(t => t.now = t.weight);
+  if (wide.matches && open) { // the open app takes the page; the rest queue in a column
+    const rest = tiles.filter(t => t.id !== open), rail = Math.max(190, Math.min(300, W * .22)), each = r => r.weight + total / rest.length * 1.5, all = rest.reduce((s, t) => s + each(t), 0); let y = 0;
+    rest.forEach(t => { const h = H * each(t) / all; box.set(t.id, { x: 0, y, w: rail, h }); y += h; });
+    box.set(open, { x: rail, y: 0, w: W - rail, h: H });
+  } else if (wide.matches) split(tiles, 0, 0, W, H, box);
+  tiles.forEach(t => {
+    const on = t.id === open; t.el.classList.toggle("on", on);
+    if (t.app) t.host.setAttribute("aria-expanded", on);
+    const b = box.get(t.id) || { x: 0, y: 0, w: W, h: 0 };
+    Object.assign(t.el.style, { left: b.x + "px", top: b.y + "px", width: Math.min(W - b.x, Math.ceil(b.w)) + "px", height: Math.min(H - b.y, Math.ceil(b.h)) + "px" });
+    if (!t.q) { t.el.dataset.lv = wide.matches && b.h < 130 ? 3 : 0; return; }
+    const pad = wide.matches ? 44 : 36;
+    if (!wide.matches) fit(t, W - pad, t.app ? 150 : 210);
+    else if (on) fit(t, b.w - pad - 130, Math.min(150, b.h * .24));
+    else { // measure the footer at each level of detail; keep the fullest that leaves the headline room
+      let lv = 0, room = 0;
+      for (; lv < 4; lv++) { room = b.h - 54 - baseHeight(t, b.w - pad, lv); if (room >= Math.min(120, Math.max(54, b.h * .36)) || lv === 3) break; }
+      t.el.dataset.lv = lv; fit(t, b.w - pad, room);
+    }
+    if (on || !wide.matches) t.el.dataset.lv = 0;
+  });
+  if (open === "investment-tracker") drawIT();
+}
+function choose(id, push = true) {
+  if (id === open) return;
+  const was = open; open = id; layout();
+  if (push) history.replaceState(null, "", id ? "#" + id : location.pathname + location.search);
+  if (id) { const el = document.getElementById("t-" + id); el.scrollTop = 0; if (!wide.matches) el.scrollIntoView({ behavior: "smooth" }); }
+  else if (was) document.querySelector(`#t-${was} .q button`).focus({ preventScroll: true });
+  setTimeout(() => open === "investment-tracker" && drawIT(), 600);
+}
+map.addEventListener("click", e => {
+  if (e.target.closest(".close")) return choose(null);
+  if (e.target.closest("a, input, label, .get, .demo")) return;
+  const t = e.target.closest("[data-app]"); if (t) choose(t.dataset.app);
+});
+addEventListener("keydown", e => e.key === "Escape" && choose(null));
+addEventListener("resize", layout);
+
+/* ---------- Investment Tracker: scrub twenty years ---------- */
+const worth = (() => { // seeded, ends on the figure in the app's demo
+  let s = 7, r = () => (s = s * 16807 % 2147483647) / 2147483647, v = [], x = 0;
+  for (let i = 0; i < 240; i++) { x += (r() - .5) * .05; x *= .93; v.push(26000 * Math.exp(i / 239 * 2.9) * (1 + x + (i > 170 && i < 195 ? -.05 : 0))); }
+  const k = 473708 / v[239]; v = v.map((n, i) => n * (1 + (k - 1) * i / 239)); v[238] = 470230; return v;
+})();
+const itIn = document.getElementById("it-in");
+function drawIT() {
+  const svg = document.getElementById("it-svg"), W = svg.clientWidth || 600, H = 190, i = +itIn.value, top = 520000;
+  const p = worth.map((v, j) => `${(j / 239 * W).toFixed(1)} ${(H - v / top * H).toFixed(1)}`);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cx = i / 239 * W, cy = H - worth[i] / top * H;
+  svg.innerHTML = `<path d="M0 ${H}L${p.join("L")}L${W} ${H}Z" fill="#fff" opacity=".22"/><path d="M0 ${H}L${p.slice(0, i + 1).join("L")}L${cx} ${H}Z" fill="#8fd6b4"/>
+    <path d="M${cx} 0V${H}" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="7" fill="#fff"/>`;
+  const d = new Date(2006, 11 + i, 1).toLocaleDateString("en-CA", { month: "long", year: "numeric" }), ch = worth[i] - worth[i - 1];
+  document.getElementById("it-out").textContent = `${money(worth[i])} in ${d}`;
+  itIn.setAttribute("aria-valuetext", `${d}, ${money(worth[i])}, ${ch < 0 ? "down" : "up"} ${money(Math.abs(ch))}`);
+}
+itIn.addEventListener("input", drawIT);
+
+/* ---------- LoonieTracker: sort a statement ---------- */
+const K = { Dining: "#a8431c", Groceries: "#1c6b5b", Transit: "#5a3d8a", Shopping: "#2857a4" };
+const stmt = [["TIM HORTONS #2231 TORONTO ON", "Tim Hortons", "Dining", 6.42], ["LOBLAWS 1019 TORONTO ON", "Loblaws", "Groceries", 84.17], ["PRESTO AUTL 8829104", "Presto", "Transit", 20],
+  ["CDN TIRE STORE #00153", "Canadian Tire", "Shopping", 61.98], ["TIM HORTONS #0088 GUELPH ON", "Tim Hortons", "Dining", 4.15], ["NOFRILLS JOE'S 3120", "No Frills", "Groceries", 52.6], ["SWISS CHALET 1187", "Swiss Chalet", "Dining", 38.9]];
+let sorted = false;
+function drawLT() {
+  const el = document.getElementById("lt-rows"), list = stmt.map((r, i) => ({ r, i })), sum = {};
+  stmt.forEach(r => sum[r[2]] = (sum[r[2]] || 0) + r[3]);
+  if (sorted) list.sort((a, b) => sum[b.r[2]] - sum[a.r[2]] || b.r[3] - a.r[3]);
+  el.className = "rows" + (sorted ? " sorted" : "");
+  el.innerHTML = list.map(({ r, i }) => `<li style="view-transition-name:r${i};--k:${K[r[2]]}"><span>${sorted ? `${r[1]}, ${r[2].toLowerCase()}` : r[0]}</span><b>$${r[3].toFixed(2)}</b></li>`).join("");
+  document.getElementById("lt-go").textContent = sorted ? "Show the original" : "Sort this statement";
+}
+document.getElementById("lt-go").addEventListener("click", () => {
+  sorted = !sorted;
+  document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(drawLT) : drawLT();
+});
+drawLT();
+
+/* ---------- MapleNest: a rough "will it last" ---------- */
+const $ = id => document.getElementById(id);
+function drawMN() {
+  const age = +$("mn-age").value, save = +$("mn-save").value, y = +$("mn-spend").value; let b = save, out = null; const v = [];
+  for (let a = age; a <= 100; a++) { v.push(b); b = (b - y) * 1.03; if (b <= 0 && out === null) out = a + 1; b = Math.max(0, b); }
+  $("mn-a").textContent = age; $("mn-s").textContent = money(save); $("mn-y").textContent = money(y); $("mn-from").textContent = age;
+  $("mn-out").textContent = out === null || out > 100 ? "It lasts past 100" : `It runs out at ${out}`;
+  const top = Math.max(...v); $("mn-bars").innerHTML = v.map(n => `<i style="height:${n / top * 100}%"></i>`).join("");
+}
+["mn-age", "mn-save", "mn-spend"].forEach(i => $(i).addEventListener("input", drawMN));
+drawMN();
+
+const boot = () => {
+  seen.clear();
+  const h = location.hash.slice(1); if (APPS.some(a => a.id === h)) open = h;
+  layout(); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+};
+Promise.race([document.fonts.load("800 100px Anybody"), new Promise(r => setTimeout(r, 2500))]).then(boot, boot);
+document.fonts.addEventListener("loadingdone", () => { seen.clear(); layout(); });
+</script>
+</body>
+</html>

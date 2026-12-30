@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three directions for the apps page</title>
+<meta name="claude:search" content="Side-by-side viewer for three working redesigns of a Mac apps download page: a WebGL coin collection, a topographic canoe map, and a treemap with live demos. Switch between them with buttons, and toggle between three and six apps to see how each grows.">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #fff; color: #1b1b1b; font: 15px/1.35 system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 6px 14px; border-bottom: 1px solid #1b1b1b; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+.tabs button:hover { background: #ececec; } .tabs button[aria-pressed=true] { background: #1b1b1b; color: #fff; }
+label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } input { width: 18px; height: 18px; accent-color: #1b1b1b; }
+p { margin: 0; flex: 1 1 260px; color: #4a4a4a; }
+:focus-visible { outline: 3px solid #1b6fd0; outline-offset: 2px; }
+iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 700px) { p { display: none; } }
+</style>
+</head>
+<body>
+<nav aria-label="Design options"><div class="tabs" id="tabs"></div><label><input type="checkbox" id="six">Show six apps</label><p id="say"></p></nav>
+<iframe id="view" title="Selected design"></iframe>
+<script>
+const O = {
+  tiles: ["F Tiles", "f-tiles.html", "The page is a treemap. Open a tile to try a small piece of the app."],
+  coins: ["D Coins", "d-coins.html", "Each app is a struck coin. Drag to spin one, or click to turn it over."],
+  map: ["E Map", "e-map.html", "Each app is a lake. Pick one and the canoe goes there."],
+};
+const tabs = document.getElementById("tabs"), six = document.getElementById("six"), view = document.getElementById("view");
+tabs.innerHTML = Object.entries(O).map(([k, v]) => `<button type="button" data-k="${k}">${v[0]}</button>`).join("");
+let now = O[location.hash.slice(1)] ? location.hash.slice(1) : "tiles";
+function show() {
+  view.src = O[now][1] + (six.checked ? "?six" : ""); document.getElementById("say").textContent = O[now][2];
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === now));
+}
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { now = b.dataset.k; history.replaceState(null, "", "#" + now); show(); } });
+six.addEventListener("change", show); show();
+</script>
+</body>
+</html>
