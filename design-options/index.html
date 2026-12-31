@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six directions for the apps page</title>
+<meta name="claude:search" content="Viewer for six working redesigns of a Mac apps download page. Three are quieter: a dock, a letter and a catalogue. Three are bolder: a treemap, a WebGL coin collection and a topographic map. Switch between them with buttons, and toggle between three and six apps to see how each grows.">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #fff; color: #1b1b1b; font: 15px/1.35 system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 6px 14px; border-bottom: 1px solid #1b1b1b; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tabs button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+.tabs button:hover { background: #ececec; } .tabs button[aria-pressed=true] { background: #1b1b1b; color: #fff; }
+label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } #schemes i { display: inline-block; width: 26px; height: 18px; margin-right: 8px; vertical-align: -4px; border: 1px solid #1b1b1b; background: linear-gradient(90deg, var(--a) 60%, var(--b) 60%); }
+#schemes[hidden] { display: none; } input { width: 18px; height: 18px; accent-color: #1b1b1b; }
+p { margin: 0; flex: 1 1 260px; color: #4a4a4a; }
+:focus-visible { outline: 3px solid #1b6fd0; outline-offset: 2px; }
+iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 700px) { p { display: none; } .tabs { flex-wrap: wrap; } .tabs button { padding: 0 11px; } }
+</style>
+</head>
+<body>
+<nav aria-label="Design options"><div class="tabs" id="tabs"></div><label><input type="checkbox" id="six">Show six apps</label><div class="tabs" id="schemes" role="group" aria-label="Colour scheme"></div><p id="say"></p></nav>
+<iframe id="view" title="Selected design"></iframe>
+<script>
+const O = {
+  list: ["I Catalogue", "i-catalogue.html", "A plain list you can open up. Topics appear once there is more than one."],
+  dock: ["G Dock", "g-dock.html", "One app at a time, with a Mac dock to move between them. Swipe, scroll sideways or use the dock."],
+  letter: ["H Letter", "h-letter.html", "A short note that names each app. Pick a name to see it alongside."],
+  tiles: ["F Tiles", "f-tiles.html", "The page is a treemap. Open a tile to try a small piece of the app."],
+  coins: ["D Coins", "d-coins.html", "Each app is a struck coin. Drag to spin one, or click to turn it over."],
+  map: ["E Map", "e-map.html", "Each app is a lake. Pick one and the canoe goes there."],
+};
+const tabs = document.getElementById("tabs"), six = document.getElementById("six"), view = document.getElementById("view");
+tabs.innerHTML = Object.entries(O).map(([k, v]) => `<button type="button" data-k="${k}">${v[0]}</button>`).join("");
+let now = O[location.hash.slice(1)] ? location.hash.slice(1) : "list";
+const C = { marigold: ["Marigold", "#ffc933", "#221a08"], spruce: ["Spruce", "#143f30", "#ffd0d3"], maple: ["Maple", "#b3122a", "#e2eef4"], plum: ["Plum", "#4a1d40", "#ffc79c"], plain: ["Plain", "#fff", "#17191c"] };
+const schemes = document.getElementById("schemes"); let colour = "marigold";
+schemes.innerHTML = Object.entries(C).map(([k, v]) => `<button type="button" data-k="${k}"><i style="--a:${v[1]};--b:${v[2]}"></i>${v[0]}</button>`).join("");
+schemes.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { colour = b.dataset.k; show(); } });
+function show() {
+  schemes.hidden = now !== "list"; schemes.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === colour));
+  view.src = O[now][1] + "?" + [now === "list" && "scheme=" + colour, six.checked && "six"].filter(Boolean).join("&"); document.getElementById("say").textContent = O[now][2];
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === now));
+}
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { now = b.dataset.k; history.replaceState(null, "", "#" + now); show(); } });
+six.addEventListener("change", show); show();
+</script>
+</body>
+</html>
