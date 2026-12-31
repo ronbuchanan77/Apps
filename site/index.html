@@ -39,7 +39,10 @@
     .bar a:hover { text-decoration: underline; }
     .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 40px; padding: 10px 0 48px; }
     h1 { margin: 0 0 20px; max-width: 12ch; font-weight: 500; font-size: clamp(2.7rem, 5.6vw, 4.5rem); line-height: 1.04; letter-spacing: -.02em; }
-    .hero p { margin: 0; max-width: 42ch; color: var(--grey); font-size: 1.15rem; }
+    .hero p { margin: 0; color: var(--grey); font-size: min(1.15rem, (100vw - 40px) / 21.2); }   /* shrinks so each sentence keeps to one line */
+    .hero p span { display: block; }
+    .hero p span:nth-child(2) { padding-left: clamp(1.25rem, 3vw, 2.5rem); }
+    .hero p span:nth-child(3) { padding-left: calc(2 * clamp(1.25rem, 3vw, 2.5rem)); }
     #rosette { display: block; width: 100%; max-width: 420px; aspect-ratio: 1; justify-self: end; fill: none; }
     #rosette path { stroke-dasharray: 1; animation: draw 2.4s cubic-bezier(.3, .6, .2, 1) both; }
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -97,7 +100,11 @@
       <div class="hero">
         <div>
           <h1>Mac apps for Canadian households.</h1>
-          <p>Your personal information stays on your Mac. No account and no subscription. Every app is free.</p>
+          <p>
+            <span>Your personal information stays on your Mac.</span>
+            <span>No account and no subscription.</span>
+            <span>Every app is free.</span>
+          </p>
         </div>
         <svg id="rosette" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
       </div>
